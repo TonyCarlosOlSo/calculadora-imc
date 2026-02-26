@@ -3,47 +3,66 @@ import { useState } from 'react';
 import { Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 export default function App() {
+    const [mensagem, setMensagem] = useState<string>("");
     const [peso, setPeso] = useState<string>("");
     const [altura, setAltura] = useState<string>("");
     const [imc, setIMC] = useState<number | null>(null);
-    const [classicacao, setClassicacao] = useState<string | null>(null);
+    const [classificacao, setClassificacao] = useState<string | null>(null);
 
-    function validarCampos(){
-        
+    function validarCampos() {
+        if (
+            peso === "" ||
+            altura === "" ||
+            isNaN(Number(peso)) ||
+            isNaN(Number(altura))
+        ) {
+            setMensagem("Preencha o peso e a altura");
+            return;
+        }
+
+        setMensagem("");
+        calculoIMC();
     }
 
     function calculoIMC() {
-        let imcCalculado = parseFloat(peso) / (parseFloat(altura) * parseFloat(altura));
+        let imcCalculado =
+            parseFloat(peso) / (parseFloat(altura) * parseFloat(altura));
+
         setIMC(imcCalculado);
-        if(imcCalculado < 18.5){
-            setClassicacao("Abaixo do peso");
-        }else if(imcCalculado < 25){
-            setClassicacao("Peso Normal");
-        }else if(imcCalculado < 30){
-            setClassicacao("Sobrepeso");
-        }else{
-            setClassicacao("Obeso");
+
+        if (imcCalculado < 18.5) {
+            setClassificacao("Abaixo do peso");
+        } else if (imcCalculado < 25) {
+            setClassificacao("Peso Normal");
+        } else if (imcCalculado < 30) {
+            setClassificacao("Sobrepeso");
+        } else {
+            setClassificacao("Obeso");
         }
     }
 
     return (
         <View style={styles.container}>
+            {mensagem !== "" && (
+                <View style={styles.alertaFlutua}>
+                    <Text style={styles.alerta}>{mensagem}</Text>
+                </View>
+            )}
+            
             <View style={styles.containerLogo}>
                 <Image style={styles.logo} source={require('./assets/logo-app-imc.png')} />
             </View>
 
             <View style={styles.form}>
-                <Text style={styles.alerta}>Preencha o peso e a altura</Text>
-
                 <Text style={styles.label}>Altura</Text>
-                <TextInput style={styles.campo} onChangeText={setAltura}></TextInput>
+                <TextInput style={styles.campo} onChangeText={setAltura} keyboardType="numeric"></TextInput>
 
                 <Text style={styles.label}>Peso</Text>
-                <TextInput style={styles.campo} onChangeText={setPeso}></TextInput>
+                <TextInput style={styles.campo} onChangeText={setPeso} keyboardType="numeric"></TextInput>
 
                 <TouchableOpacity 
                     style={styles.btn}
-                    onPress={calculoIMC}
+                    onPress={validarCampos}
                 >
                     <Text style={styles.btntext}>Calcular</Text>
                 </TouchableOpacity>
@@ -52,8 +71,8 @@ export default function App() {
                 <View style={styles.resultado}>
                     <Text style={styles.labelResultado}>Seu IMC é:</Text>
                     <Text style={styles.resultadoIMC}>{imc?.toFixed(1)}</Text>
-                    <Text style={styles.labelResultado}>Classicação:</Text>
-                    <Text style={styles.classificacaoIMC}>{classicacao}</Text>
+                    <Text style={styles.labelResultado}>Classificação:</Text>
+                    <Text style={styles.classificacaoIMC}>{classificacao}</Text>
                 </View>
                 )}
             </View>
@@ -146,6 +165,13 @@ const styles = StyleSheet.create({
         padding: 10,
         borderRadius: 10,
         fontSize: 18,
-        marginBottom: 20
+    },
+    alertaFlutua: {
+        position: 'absolute',
+        top: 40,
+        left: 20,
+        right: 20,
+        zIndex: 999,
+        borderRadius: 10,
     }
 });
